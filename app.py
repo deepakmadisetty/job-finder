@@ -1,5 +1,7 @@
-import profiles
-import re, tracker
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent/'src'))
+import profiles, re, tracker
 import time, tailor, subprocess
 from urllib.parse import unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(tailor.pdf(job),'application/pdf')
         if self.path in files:
             path,mime=files[self.path]
-            return self.reply((ROOT/path).read_bytes(),mime)
+            return self.reply((ROOT/"web"/path).read_bytes(),mime)
         if self.path=='/tracking':
             return self.reply(read(DATA/'states.json',{}))
         if self.path.startswith('/archive/'):

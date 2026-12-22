@@ -2,7 +2,7 @@ import os, plistlib, subprocess, sys
 from pathlib import Path
 
 label='local.jobfinder.desktop'
-root=Path(__file__).resolve().parent
+root=Path(__file__).resolve().parents[1]
 if (root/'local/agent-label').exists():
     label=(root/'local/agent-label').read_text().strip()
 plist=Path.home()/'Library/LaunchAgents'/(label+'.plist')
@@ -25,7 +25,7 @@ if __name__=='__main__':
         (root/'local').mkdir(mode=0o700, exist_ok=True)
         plist.parent.mkdir(parents=True,exist_ok=True)
         plist.write_bytes(plistlib.dumps(dict(Label=label,RunAtLoad=True,KeepAlive=True,
-              ProgramArguments=['/usr/bin/python3',str(root/'app.py')],
+              ProgramArguments=[str(root/'.venv/bin/python') if (root/'.venv/bin/python').exists() else '/usr/bin/python3',str(root/'app.py')],
               WorkingDirectory=str(root),StandardErrorPath=str(root/'local/errors.log'),
               StandardOutPath=str(root/'local/search.log'))))
         result=ctl('bootstrap',domain,str(plist))

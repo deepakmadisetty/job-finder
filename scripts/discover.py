@@ -30,7 +30,7 @@ def check(pair):
         pass
 
 if __name__=='__main__':
-    cfg=json.load(open('settings.json'))
+    cfg=json.load(open('config/settings.json'))
     import itertools
     batches=[[(s,o) for o in sorted(set(names.split())-set(cfg.get(s,[]))) if len(o)>=3] for s,names in CANDIDATES.items()]
     with concurrent.futures.ThreadPoolExecutor(7) as pool, open('local/verified.jsonl','w') as out:

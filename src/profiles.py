@@ -11,7 +11,7 @@ def parse(item):
     if ext not in ('txt','md','pdf','docx'):raise ValueError()
     raw=base64.b64decode(item['bytes'],validate=True)
     if len(raw)>8000000:raise ValueError()
-    text=subprocess.run([python,str(ROOT/'resume.py'),'import',ext],input=raw,capture_output=True,check=True,timeout=30).stdout.decode().strip()
+    text=subprocess.run([python,str(ROOT/'src/resume.py'),'import',ext],input=raw,capture_output=True,check=True,timeout=30).stdout.decode().strip()
     if not text or len(text)>100000:raise ValueError()
     result={'text':text,'name':text.splitlines()[0].strip('# *')[:90]}
     for key,pattern in [('email',r'[\w.+-]+@[\w.-]+\.\w+'),('phone',r'(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}'),('linkedin',r'(?:https?://)?(?:www\.)?linkedin.com/in/[\w/-]+'),('github',r'(?:https?://)?github.com/[\w-]+')]:

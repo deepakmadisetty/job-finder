@@ -1,5 +1,5 @@
 const {chromium}=require('playwright')
-const {watch}=require('./monitor.cjs')
+const {watch}=require('../browser/monitor.cjs')
 const assert=require('node:assert/strict')
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome'})

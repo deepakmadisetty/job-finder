@@ -1,32 +1,84 @@
 # Job Finder for macOS
 
-## First run
+[Illustrated Quick Start](docs/Quick-Start.md) · [PDF guide](docs/Quick-Start.pdf)
 
-Use one installation per person on a separate Mac or macOS account. The app stores one profile and a shared application history per folder. It has no user login or account isolation.
+## Install on macOS
 
-1. Install Python 3.11 or newer, Node.js 22 or newer with npm, Google Chrome, and Apple's command line tools. Unzip the project in a permanent folder on your Mac.
-2. In Terminal, change into that folder and run `zsh "Setup Job Finder.command"`. This creates a local Python environment, installs the PDF tools and Playwright, and starts the login service. No Codex installation or API key is required.
-3. Open http://127.0.0.1:8743/ and choose **Profile & search** if the setup form is closed. Upload a text-based PDF, DOCX, Markdown or text file, or paste résumé text. Check the extracted contact fields. Remove duplicate name and contact lines from the résumé body.
-4. Add comma-separated job title phrases, locations and skills. For example, use **Marketing Manager, Content Strategist**, **Chicago, Evanston**, and **SEO, Analytics**. Use a blank location and US remote for remote-only results. Remote anywhere includes jobs with regional restrictions. Check each posting.
-5. Add a verified accomplishment for cover letters and choose a sponsorship filter. Click **Save and search**. The first scan may take several minutes. Reopen Profile & search to adjust criteria.
+Use Terminal. Check for Apple’s command line tools first. If the installer opens, finish it before continuing.
+
+```sh
+xcode-select -p || xcode-select --install
+```
+
+If you don’t have [Homebrew](https://brew.sh/), install it and follow its printed **Next steps** to add `brew` to your shell.
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+Install [Python](https://formulae.brew.sh/formula/python), [Node.js with npm](https://formulae.brew.sh/formula/node) and [Chrome](https://formulae.brew.sh/cask/google-chrome). Skip the Chrome command if you already have it.
+
+```sh
+brew install python node
+brew install --cask google-chrome
+python3 --version
+node --version
+npm --version
+```
+
+Check for Python 3.11+ and Node.js 22+. If Terminal still finds an older Python, run `export PATH="$(brew --prefix)/bin:$PATH"` and check again.
+
+New install with Git
+
+```sh
+git clone https://github.com/deepakmadisetty/job-finder.git
+cd job-finder
+zsh setup.command
+```
+
+If you downloaded a ZIP instead, unzip it in a permanent folder. Type `cd ` with a trailing space, drag the folder into Terminal and press Return. Run `zsh setup.command` there. Setup installs the Python and JavaScript packages and opens [Job Finder](http://127.0.0.1:8743/).
+
+From the project folder, use `zsh open.command` to open or re-enable the app and `zsh stop.command` to stop it and disable automatic startup. You can also double-click the launchers in Finder. After restarting your Mac, sign in and open the dashboard. Scans run at login and every six hours while awake.
+
+## First search
+
+Use one installation per macOS account. Each folder has one local profile and tracker.
+
+1. Open http://127.0.0.1:8743/ and choose **Profile & search** if the setup form is closed. Upload a text-based PDF, DOCX, Markdown or text file, or paste résumé text. Check the extracted contact fields. Remove duplicate name and contact lines from the résumé body.
+2. Add comma-separated job title phrases, locations and skills. For example, use **Marketing Manager, Content Strategist**, **Chicago, Evanston**, and **SEO, Analytics**. Use a blank location and US remote for remote-only results. Remote anywhere includes jobs with regional restrictions. Check each posting.
+3. Add a verified accomplishment for cover letters and choose a sponsorship filter. Click **Save and search**. The first scan may take several minutes. Reopen Profile & search to adjust criteria.
 
 The app formats a fresh PDF from the reviewed text, with the target title and overlapping skills. Original formatting, images and tables are not preserved. Scanned images need transcription first. Review the PDF before attaching it.
 
-The Mac runs a search at login and every six hours while awake. Double-click **Open Job Finder.command** to reopen the dashboard or restore the service after **Stop Job Finder.command**. Close the dashboard to leave searches running. Keep the project in place while installed.
+## Project layout
+
+| Directory | Contents |
+| --- | --- |
+| src/ | Job search, screening, profiles, PDFs and tracking |
+| web/ | Dashboard and profile editor |
+| browser/ | Chrome application helper and confirmation detection |
+| config/ | Employer and feed settings |
+| data/ | Public employer filing history |
+| scripts/ | Login service and data maintenance |
+| tests/ | Python and browser tests |
+| docs/ | Quick Start and screenshots |
+| local/ | Personal data generated on this Mac and excluded from Git |
+
+Run Python tests from the project root with `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests`. Run the Chrome helper checks with `node tests/test_panel.cjs`, `node tests/test_review.cjs` and `node tests/test_monitor.cjs`.
 
 ## Local data and search coverage
 
 The local/ folder contains the profile, search results, history and archived documents. Keep it private. The dashboard is accessible to other local users on this computer. Share a clean source archive only. Cover letter edits stay in that browser. Public feeds receive search terms where applicable. Files and contact details are entered into external forms only during application preparation.
 
-The employer boards in settings.json lean toward technology companies. Add board identifiers to change coverage. Matching uses title phrases and location labels and ranks matching skills. Regional coverage varies. Himalayas queries up to six target phrases and Amazon up to three, with two pages per phrase. SmartRecruiters checks up to 1,000 listings per employer. US remote mode limits these searches on Himalayas and SmartRecruiters to the US. Hacker News uses recent structured hiring posts.
+The employer boards in config/settings.json lean toward technology companies. Add board identifiers to change coverage. Matching uses title phrases and location labels and ranks matching skills. Regional coverage varies. Himalayas queries up to six target phrases and Amazon up to three, with two pages per phrase. SmartRecruiters checks up to 1,000 listings per employer. US remote mode limits these searches on Himalayas and SmartRecruiters to the US. Hacker News uses recent structured hiring posts.
 
 For Himalayas, use Open Himalayas in your ordinary browser, follow Apply now, and paste the public employer form URL into Track employer form.
 
-Sponsorship signals is the default inbox. Use the drop-down to switch to explicit H-1B offers, general visa offers, conditional or transfer wording, or historical employer signals. Unknown and restriction rows are available separately or via All listings. These filters apply only to the Inbox. The filter defaults on each page load. The listing source filter includes alternate copies. Company and role terms, location, dates, and source filters also apply to other tabs.
+Select Sponsorship signals to prioritize visa evidence. Use the drop-down to switch to explicit H-1B offers, general visa offers, conditional or transfer wording, or historical employer signals. Unknown and restriction rows are available separately or via All listings. These filters apply only to the Inbox. Your profile sets the initial filter. The listing source filter includes alternate copies. Company and role terms, location, dates, and source filters also apply to other tabs.
 
 Screening uses rules on listing text and approximate normalized employer names. It can miss disqualifying language and confuse similarly named companies. Restrictions take priority over general employer history. A historical record is not a promise of sponsorship, visa approval or evidence that the team accepts transfers. Verify the job's location and sponsorship before applying.
 
-The local history.json snapshot comes from the four FY2026 LCA Disclosure Data files at https://www.dol.gov/agencies/eta/foreign-labor/performance . It counts distinct case numbers where CASE_STATUS is Certified, VISA_CLASS is H-1B and SOC_CODE begins with 15-. These are computer and mathematical occupations across the US. The data is a fixed snapshot independent of job refreshes. To rebuild it, download the four FY2026 workbooks and run python3 build_history.py q1.xlsx q2.xlsx q3.xlsx q4.xlsx in this folder. Update the year labels in app.js and verify the schema before using a different fiscal year.
+The local data/history.json snapshot comes from the four FY2026 LCA Disclosure Data files at https://www.dol.gov/agencies/eta/foreign-labor/performance . It counts distinct case numbers where CASE_STATUS is Certified, VISA_CLASS is H-1B and SOC_CODE begins with 15-. These are computer and mathematical occupations across the US. The data is a fixed snapshot independent of job refreshes. To rebuild it, download the four FY2026 workbooks and run python3 scripts/build_history.py q1.xlsx q2.xlsx q3.xlsx q4.xlsx in this folder. Update the year labels in web/app.js and verify the schema before using a different fiscal year.
 
 Duplicates are grouped on each scan using canonical links, matching descriptions or substantial text overlap for similar openings at a normalized employer. Distinct requisitions can share the same text. Open Other listings for this role to inspect alternate links. Tracker status takes precedence when selecting the visible copy. Previously tracked records are retained, including inactive jobs. A repost with substantially different text may still reappear.
 
@@ -39,7 +91,7 @@ Public source documentation and terms
 
 ## Tailoring and application review
 
-Select a job and preview its tailored PDF. The role and description determine the focus, summary, skill order and order of PROS accomplishments, using only the existing résumé. The header link still opens the general résumé. Edit the cover letter before using Prepare application. The helper takes a snapshot of the letter when launched.
+Select a job and preview its tailored PDF. The PDF includes your reviewed résumé text, the target title and matching skills. The header link still opens the general résumé. Edit the cover letter before using Prepare application. The helper takes a snapshot of the letter when launched.
 
 Prepare opens a temporary Chrome session and a separate review window. Navigate to the application in the employer window. Refresh the form list in Review application, choose the exact HTTPS page or supported embedded form, and verify its address. Choose optional PDF attachment or cover letter text, then Fill empty fields. Sites can autosave and upload immediately. Repeat for later pages. Check all answers and submit manually on the employer site. Close both windows after finishing. The helper does not use the regular Chrome profile. Custom widgets, redirects, sign-in, verification challenges, and unclear fields may require manual entry.
 

@@ -12,7 +12,7 @@ class TestFinder(unittest.TestCase):
             self.assertFalse(f.location_ok(place,'texas_remote'),place)
 
     def test_fit(self):
-        cfg=f.read(f.ROOT/'settings.json')
+        cfg=f.read(f.ROOT/'config/settings.json')
         def job(title):
             return f.match(title,'Austin','Java Azure Kubernetes CI/CD',cfg)
         self.assertGreater(job('Senior Platform Engineer')['score'],job('Software Engineer')['score'])
@@ -21,7 +21,8 @@ class TestFinder(unittest.TestCase):
 
     def test_failed_feed_and_recovery(self):
         with tempfile.TemporaryDirectory() as d, patch.object(f,'DATA',Path(d)), patch.object(f,'ROOT',Path(d)),patch.object(f,'fetch') as fetch:
-            f.save(Path(d)/'settings.json',dict(greenhouse=['a'],ashby=[]))
+            (Path(d)/'config').mkdir()
+            f.save(Path(d)/'config/settings.json',dict(greenhouse=['a'],ashby=[]))
             def sample():
                 return {'greenhouse:a:1':dict(company='Test',title='DevOps',body='',source='Greenhouse',url='https://example.org/job')}
             fetch.side_effect=[sample(),RuntimeError('down'),{},sample()]

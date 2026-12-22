@@ -5,6 +5,7 @@ __pycache__/
 /*_Resume_*.md
 /*_Resume_*.html
 Render_*.pdf
+!docs/Quick-Start.pdf
 Job_Finder_Quick_Start.pdf
 *.pyc
 .env
@@ -14,6 +15,7 @@ Job_Finder_Quick_Start.pdf
 .venv/
 node_modules/
 *.pdf
+!docs/Quick-Start.pdf
 *.docx
 make_guide.py
 Job-Finder-Mac.zip

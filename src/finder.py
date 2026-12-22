@@ -5,7 +5,7 @@ import html, json, re, subprocess, os, tempfile, threading
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'local'
 DATA.mkdir(mode=0o700, exist_ok=True)
 LOCK = threading.Lock()
@@ -117,7 +117,7 @@ def fetch(source, org, cfg):
 
 
 def scan():
-    cfg = read(ROOT/'settings.json')
+    cfg = read(ROOT/'config/settings.json')
     p=read(DATA/'profile.json',{})
     if p:
         cfg['profile']=p
@@ -138,7 +138,7 @@ def scan():
         if key not in jobs:
             job['status'] = 'unverified' if key.rsplit(':',1)[0] in failures else 'inactive'
             jobs[key] = job
-    screening.group(jobs,screening.index_history(read(ROOT/'history.json',{})),read(DATA/'states.json',{}))
+    screening.group(jobs,screening.index_history(read(ROOT/'data/history.json',{})),read(DATA/'states.json',{}))
     counts = {}
     for j in jobs.values():
         if j['status']=='open':

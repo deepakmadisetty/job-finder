@@ -1,4 +1,4 @@
-const {fill}=require('./review.cjs')
+const {fill}=require('../browser/review.cjs')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 ;(async()=>{
