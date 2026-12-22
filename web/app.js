@@ -73,7 +73,7 @@ function show(){
  <a href="/resume/${encodeURIComponent(selected)}" download="Resume.pdf">Download PDF</a>
  ${him&&!stages.includes(st)?`<a class="primary" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">1 · Open Himalayas ↗</a>`:''}
  ${j.status==='open'&&!stages.includes(st)&&him?'<button id="prepare">2 · Track employer form</button>':j.status==='open'&&!stages.includes(st)?'<button class="primary" id="prepare">Prepare application</button>':''}</div>
- <p class="muted" id="helper">${stages.includes(st)?'Submitted files appear in the history above. Preview and Download generate a fresh résumé.':him?'Open Himalayas in your usual browser, click Apply now and copy the employer form URL. Choose Track employer form and paste it in the review window. If the form only works in your regular browser, finish there and use Mark applied.':'Prepare opens Chrome and watches for confirmation. Check Applied after submission. For external tabs, attach your files below and use Mark applied.'} You choose when to fill and attach files. Sites may save data immediately.</p>
+ <p class="muted" id="helper">${stages.includes(st)?'Submitted files appear in the history above. Preview and Download generate a fresh résumé.':him?'Open Himalayas in your usual browser, click Apply now and copy the employer form URL. Choose Track employer form and paste it in the review window. If the form only works in your regular browser, finish there and use Mark applied.':'Prepare uses a separate Job Finder Chrome profile that remembers sign-ins. Close both helper windows before opening the next job. Check Applied after submission. For external tabs, attach your files below and use Mark applied.'} You choose when to fill and attach files. Sites may save data immediately.</p>
  <div class="row">${him&&!stages.includes(st)?'':`<a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">Open application ↗</a>`}
  ${stages.includes(st)?'':['Saved','Applied','Hidden','Inbox'].filter(t=>t!==st).map(t=>`<button data-move="${t}">${{Saved:'Save',Applied:'Mark applied',Hidden:'Hide',Inbox:'Restore'}[t]}</button>`).join('')}</div>
  ${filesPanel()}
@@ -96,7 +96,7 @@ function show(){
   e.target.disabled=true
   try{
    await request('/prepare',[selected,$('letter').value])
-   msg.textContent=him?'Paste the employer application URL in Review application. Submit only in the tracked window for automatic detection.':'Opening Chrome. Use the Review application window to select the form. Complete any remaining questions and submit yourself.'
+   msg.textContent=him?'Paste the employer application URL in Review application. Submit only in the tracked window for automatic detection.':'Opening Job Finder Chrome. Close any previous helper windows first. Fill the form, review every answer, then use Approve and submit if available or submit on the employer page.'
   }catch{msg.textContent='Could not start the helper. Use Open application and download the PDF.'}
   finally{e.target.disabled=false}
  }

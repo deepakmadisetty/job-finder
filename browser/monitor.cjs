@@ -1,11 +1,11 @@
 // Observe only the selected job page. Keep document contents in memory until confirmation.
 const success=/^(?:thank you for (?:your application|applying)|thanks for applying|application (?:successfully )?(?:submitted|received|complete)|your application (?:has been |was )?(?:successfully )?(?:submitted|received|sent)|we(?:'ve| have) received your application|you(?:'ve| have) (?:successfully )?applied)(?:[.! ,]|$)/im
 async function watch(context,packet,report){
- let target=null, started=0, saved=false, saving=false
+ let target=null, started=0, saved=false, saving=false,attempted=false
  const files={}
  await context.exposeBinding('jobFinderAction',({frame},kind)=>{
   if(frame!==target||saved)return
-  if(kind==='submitted')started=Date.now()
+  if(kind==='submitted'){started=Date.now();attempted=true}
  })
  await context.addInitScript(()=>{
   window.addEventListener('click',event=>{
@@ -60,7 +60,7 @@ async function watch(context,packet,report){
  const timer=setInterval(tick,1200)
  timer.unref()
  context.on('close',()=>clearInterval(timer))
- return {select(f){if(target!==f){target=f;started=0}},filled(done){
+ return {attempted:()=>attempted,select(f){if(target!==f){target=f;started=0}},filled(done){
   if(done.includes('Résumé'))files.Resume={ext:'pdf',bytes:packet.pdf}
   if(done.includes('cover letter'))files.Letter={ext:'txt',bytes:Buffer.from(packet.letter).toString('base64')}
  },tick}

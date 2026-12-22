@@ -84,12 +84,14 @@ Enter comma-separated job titles, cities and skills. Choose a remote option and 
 
 ## Review a job and apply
 
+Job Finder keeps its Chrome data outside the repository in `~/Library/Application Support/Job Finder/Chrome` on macOS or `%LOCALAPPDATA%\Job Finder\Chrome` on Windows. Sign in directly on the employer site the first time. Sites can still require verification or expire sessions. Only open one application at a time. Close both helper windows before starting another application. This profile is shared by installations under the same OS user. Keep it private. To reset it, close the helper and rename only that Chrome folder.
+
 ![Example dashboard](images/dashboard.png)
 
 1. Choose a role and check the employer’s requirements. Past H-1B filings do not guarantee sponsorship.
 2. Preview the tailored PDF. Edit the cover letter draft before clicking **Prepare application**.
 3. Open the application form in Chrome. In **Review application**, refresh the list, select the employer page and choose what to attach. Click **Fill empty fields**. Sites may save entries immediately.
-4. Check every answer and submit yourself. Keep the confirmation open and check **Applied**. If detection fails, choose **Mark applied** and attach the files used.
+4. Check every answer and attachment on the employer page. Return to **Review application** and click **Approve and submit this application** once if shown. Otherwise submit manually. The helper never retries. Check for confirmation before trying again. Keep the confirmation open and check **Applied**. If detection fails, choose **Mark applied** and attach the files used.
 
 For Himalayas, click **Open Himalayas** in your regular browser. Click Apply now, copy the employer URL, and enter it through **Track employer form**.
 

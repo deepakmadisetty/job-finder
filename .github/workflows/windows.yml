@@ -26,6 +26,8 @@ jobs:
         env:
           PYTHONPATH: src
         run: .\.venv\Scripts\python.exe -m unittest discover -s tests
+      - name: Test dedicated Chrome profile and approval on mock forms
+        run: node tests/test_persistent.cjs
       - name: Disable startup
         if: always()
         run: .\stop.cmd

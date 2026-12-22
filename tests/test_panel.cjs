@@ -11,7 +11,7 @@ const {run}=require('../browser/review.cjs')
  await c.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<form><input name="first_name"><input type="email" name="email"></form>'}))
  return c
  }
- await run({profile:{name:'Jamie Example',email:'jamie@example.com'},company:'Example',title:'Engineer',url:'https://test.invalid/application'})
+ await run({profile:{name:'Jamie Example',email:'jamie@example.com'},company:'Example',title:'Engineer',url:'https://test.invalid/application'},await browser.newContext())
  const [form,panel]=browser.contexts().map(c=>c.pages()[0])
  await panel.selectOption('select','0',{timeout:3000})
  await panel.click('#go',{timeout:3000})

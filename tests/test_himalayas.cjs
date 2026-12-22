@@ -25,7 +25,7 @@ const {run}=require('../browser/review.cjs')
   await c.route('**/*',r=>{hits.push(r.request().url());return r.fulfill({contentType:'text/html',body:'<input name="first_name"><input name="email">'})})
   return c
  }
- const {job,panel}=await run({profile:{name:'Jamie Example',email:'jamie@example.com'},url,company:'Premier Inc.',title:'Senior Site Reliability Engineer'})
+ const {job,panel}=await run({profile:{name:'Jamie Example',email:'jamie@example.com'},url,company:'Premier Inc.',title:'Senior Site Reliability Engineer'},await b.newContext())
  panel.setDefaultTimeout(5000)
  assert.equal(job.url(),'about:blank')
  await panel.fill('#employer',url)
