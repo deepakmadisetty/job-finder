@@ -1,4 +1,5 @@
 const {openProfile}=require('./profile.cjs')
+const gh=require('./greenhouse.cjs')
 function fieldsFor(p){
  const fields={}
  function add(names,value){for(const n of names.split('|'))fields[n]=value}
@@ -15,14 +16,15 @@ function fieldsFor(p){
  add('current title|current job title',p.title)
  return fields
 }
-async function fill(frame,packet,attach,includeLetter){
+async function fill(frame,packet,attach,includeLetter,flags={}){
  const profile=fieldsFor(packet.profile)
+ if(gh.supported(frame.url()))profile['preferred first name']=packet.profile.ghPreferred
  const done=[]
  const inputs=frame.locator('input,textarea')
  const fields=[]
  for(const el of (await inputs.all()).slice(0,150)){
   const info=await el.evaluate(e=>({
-   type:e.type,skip:e.disabled||e.readOnly||!!e.value||!!e.closest('[inert],[aria-hidden=true]'),
+   type:e.type,skip:e.getAttribute('role')==='combobox'||e.disabled||e.readOnly||!!e.value||!!e.closest('[inert],[aria-hidden=true]'),
    label:e.labels?.[0]?.innerText||e.getAttribute('aria-label')||e.placeholder||e.name||e.id||'',
    name:e.name+' '+e.id,auto:e.autocomplete
   })).catch(()=>null)
@@ -38,7 +40,7 @@ async function fill(frame,packet,attach,includeLetter){
   const value=Object.hasOwn(profile,label)?profile[label]:includeLetter&&label==='cover letter'?packet.letter:null
   if(value)fields.push({el,value,label})
  }
- if(!fields.some(x=>x.file)&&!fields.some(x=>/name|first|last/.test(x.label))&&fields.length<2)return []
+ if(!gh.supported(frame.url())&&!fields.some(x=>x.file)&&!fields.some(x=>/name|first|last/.test(x.label))&&fields.length<2)return []
  for(const f of fields){
   try{
    if(await f.el.inputValue({timeout:800}))continue
@@ -46,10 +48,11 @@ async function fill(frame,packet,attach,includeLetter){
     if(fields.filter(x=>x.file).length!==1)continue
     await f.el.setInputFiles({name:'Resume.pdf',mimeType:'application/pdf',buffer:Buffer.from(packet.pdf,'base64')},{timeout:3000})
    }else await f.el.fill(f.value,{timeout:1500})
+   if(f.label==='preferred first name')await f.el.blur()
    done.push(f.label)
   }catch{}
  }
- return done
+ return done.concat(await gh.greenhouse(frame,packet.profile,flags))
 }
 async function run(packet,context){
  context=context||await openProfile()
@@ -93,12 +96,12 @@ async function run(packet,context){
   }
   return Array.from(targets,([id,t])=>[id,t.url])
  })
- await panel.exposeFunction('prepare',async(id,expected,attach,letter)=>{
+ await panel.exposeFunction('prepare',async(id,expected,attach,letter,flags)=>{
   approval.clear()
   const t=targets.get(id)
   if(!t||t.url!==expected||t.f.url()!==expected)return 'Page changed. Refresh the list and check the destination.'
   monitor.select(t.f)
-  const done=await fill(t.f,packet,attach,letter)
+  const done=await fill(t.f,packet,attach,letter,flags)
   monitor.filled(done)
   const armed=done.length&&await approval.arm(t.f,expected).catch(()=>false)
   if(done.length)await t.f.page().bringToFront()
@@ -122,6 +125,13 @@ async function run(packet,context){
  <button id="refresh">Refresh form list</button><select aria-label="Application page"></select><small id="address"></small>
  <label><input type="checkbox" id="pdf"> Attach tailored résumé PDF</label>
  <label><input type="checkbox" id="letter"> Include cover letter text</label>
+ <section id="greenhouse" hidden>
+ <small>Greenhouse uses your saved answers under Profile &amp; search. Check all selections before submitting.</small>
+ <label><input type="checkbox" id="voluntary"> Include my saved voluntary self-identification answers</label>
+ <div id="twilio" hidden>
+ <label><input type="checkbox" id="privacy"> Acknowledge Twilio’s Applicant Privacy Policy</label>
+ <label><input type="checkbox" id="ai"> I have read and understood the Candidate AI Responsible Use Policy and confirm my application materials reflect my own work and experience. Check Twilio’s acknowledgment.</label>
+ </div></section>
  <button id="go" disabled>Fill empty fields</button><p id="status"></p>
  <small>Review all answers and files on the employer page. Return here to approve once if available, or submit manually. Keep the confirmation page open until recorded. Close both windows before starting another job.</small>
  <p id="destination" style="overflow-wrap:anywhere"></p>
@@ -136,7 +146,12 @@ async function run(packet,context){
   try{note.textContent=await approveOnce()}
   catch{note.textContent='Could not verify submission. Check the employer page and Applied before trying again.'}
  }
- select.onchange=()=>{resetApproval();go.disabled=!select.value;document.querySelector('#address').textContent=select.selectedOptions[0].text}
+ select.onchange=()=>{
+ const address=select.selectedOptions[0].text
+ document.querySelector('#greenhouse').hidden=!address.startsWith('https://job-boards.greenhouse.io/')
+ document.querySelector('#twilio').hidden=!address.startsWith('https://job-boards.greenhouse.io/twilio/')
+ for(const input of document.querySelectorAll('#greenhouse input'))input.checked=false
+ resetApproval();go.disabled=!select.value;document.querySelector('#address').textContent=select.selectedOptions[0].text}
  document.querySelector('#refresh').onclick=async()=>{
  const rows=await forms()
  select.replaceChildren(new Option('Choose application page',''),...rows.map(([id,url])=>new Option(url,id)))
@@ -155,7 +170,7 @@ async function run(packet,context){
  go.onclick=async()=>{
  resetApproval()
  go.disabled=true
- try{note.textContent=await prepare(select.value,select.selectedOptions[0].text,document.querySelector('#pdf').checked,document.querySelector('#letter').checked)}
+ try{note.textContent=await prepare(select.value,select.selectedOptions[0].text,document.querySelector('#pdf').checked,document.querySelector('#letter').checked,Object.fromEntries([...document.querySelectorAll('#greenhouse input')].map(e=>[e.id,e.checked])))}
  catch{note.textContent='Could not fill. Review the application manually.'}
  finally{go.disabled=false}
  }

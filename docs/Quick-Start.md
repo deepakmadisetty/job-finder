@@ -95,6 +95,12 @@ Job Finder keeps its Chrome data outside the repository in `~/Library/Applicatio
 
 For Himalayas, click **Open Himalayas** in your regular browser. Click Apply now, copy the employer URL, and enter it through **Track employer form**.
 
+## Greenhouse autofill
+
+Open **Profile & search → Greenhouse autofill answers**. Enter the exact option text and leave unwanted fields blank. Answers are stored in the local profile and are visible to anyone with access to your dashboard.
+
+In **Review application**, choose the Greenhouse form. Select **Include my saved voluntary self-identification answers** only if you want them entered. For Twilio, read the policies on the employer page and select each acknowledgment you can confirm. Click **Fill empty fields**, then verify the selections, location and validation messages. Unrecognized questions and existing selections stay manual. These choices do not submit the application.
+
 ## Troubleshooting
 
 If the dashboard does not load, run `.\open.cmd` on Windows or `./open.command` on macOS from the project folder. Check `local/errors.log` if startup fails. Stop before moving the folder and run setup again in its new location. Unfinished browser forms may disappear at shutdown. Keep the local folder private.

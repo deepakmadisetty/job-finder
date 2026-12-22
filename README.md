@@ -134,6 +134,12 @@ Prepare opens a dedicated persistent Chrome profile and a separate review window
 
 Job Finder keeps its Chrome data outside the repository in `~/Library/Application Support/Job Finder/Chrome` on macOS or `%LOCALAPPDATA%\Job Finder\Chrome` on Windows. Sign in directly on the employer site the first time. Sites can still require verification or expire sessions. Only open one application at a time. Close both helper windows before starting another application. This profile is shared by installations under the same OS user. Keep it private. To reset it, close the helper and rename only that Chrome folder.
 
+## Greenhouse autofill
+
+Open **Profile & search → Greenhouse autofill answers**. Enter the exact option text and leave unwanted fields blank. Answers are stored in the local profile and are visible to anyone with access to your dashboard.
+
+In **Review application**, choose the Greenhouse form. Select **Include my saved voluntary self-identification answers** only if you want them entered. For Twilio, read the policies on the employer page and select each acknowledgment you can confirm. Click **Fill empty fields**, then verify the selections, location and validation messages. Unrecognized questions and existing selections stay manual. These choices do not submit the application.
+
 ## Application tracker
 
 Refresh Job Finder after an update. Use Prepare application to open a dedicated session. The helper watches the job page or the frame selected with Fill empty fields. It looks for a submission action followed within two minutes by recognized English confirmation text. It cannot track a separate browser session, emails or every redirect. Check Applied after submitting. Use Undo application under History and documents to correct a false detection.
