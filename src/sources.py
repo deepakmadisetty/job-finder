@@ -1,4 +1,5 @@
 """Public, read-only job feeds. Normalize to (id, employer, role, place, link, text, date)."""
+import sys
 import datetime as dt
 import json, re, subprocess, time
 from urllib.parse import urlencode
@@ -13,7 +14,7 @@ LABELS={'greenhouse':'Greenhouse','ashby':'Ashby','smart':'SmartRecruiters','lev
 def get(url, **params):
     if params:
         url+='?'+urlencode(params)
-    r=subprocess.run(['/usr/bin/curl','-q','-fsS','--compressed','--max-time','75',url],capture_output=True,check=True)
+    r=subprocess.run(['curl.exe' if sys.platform == 'win32' else '/usr/bin/curl','-q','-fsS','--compressed','--max-time','75',url],capture_output=True,check=True)
     return json.loads(r.stdout)
 
 def date(seconds):

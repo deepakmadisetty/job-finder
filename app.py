@@ -127,4 +127,11 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     server=ThreadingHTTPServer((HOST,PORT),Handler)
     threading.Thread(target=scheduler,daemon=True).start()
-    server.serve_forever()
+    if sys.platform == 'win32':
+        def watch_stop():
+            while not (DATA/'stop.request').exists():
+                time.sleep(.5)
+            server.shutdown()
+        threading.Thread(target=watch_stop, daemon=True).start()
+    with server:
+        server.serve_forever()

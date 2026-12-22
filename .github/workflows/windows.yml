@@ -1,0 +1,31 @@
+name: Windows
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install and check dashboard
+        run: |
+          .\setup.cmd
+          if ($LASTEXITCODE) { throw 'Setup failed' }
+          if ((Invoke-WebRequest http://127.0.0.1:8743/).Content -notmatch 'Job Finder') { throw 'Dashboard missing' }
+      - name: Exercise stop and restart
+        run: |
+          .\stop.cmd
+          if ($LASTEXITCODE) { throw 'Stop failed' }
+          .\open.cmd
+          if ($LASTEXITCODE) { throw 'Restart failed' }
+      - name: Run tests
+        env:
+          PYTHONPATH: src
+        run: .\.venv\Scripts\python.exe -m unittest discover -s tests
+      - name: Disable startup
+        if: always()
+        run: .\stop.cmd

@@ -12,11 +12,11 @@ LOCK = threading.Lock()
 
 
 def read(path, fallback=None):
-    return json.loads(path.read_text()) if path.exists() else fallback
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else fallback
 
 
 def save(path, obj):
-    with tempfile.NamedTemporaryFile('w', dir=path.parent, delete=False) as f:
+    with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, delete=False) as f:
         json.dump(obj, f, ensure_ascii=False)
     os.replace(f.name, path)
 

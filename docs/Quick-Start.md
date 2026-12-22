@@ -1,4 +1,36 @@
-# Job Finder for Mac
+# Job Finder for macOS and Windows
+
+## Install on Windows 10 or 11
+
+Open PowerShell or Command Prompt. With WinGet installed, run these commands for any missing tools. Skip Git if using a ZIP.
+
+```powershell
+winget install -e --id Python.Python.3.12
+winget install -e --id OpenJS.NodeJS.LTS
+winget install -e --id Google.Chrome
+winget install -e --id Git.Git
+```
+
+Close and reopen the terminal. Check for Python 3.11+, Node.js 22+, npm and Windows curl.
+
+```powershell
+py -3 --version
+node --version
+npm.cmd --version
+curl.exe --version
+```
+
+For a new install with Git, run
+
+```powershell
+git clone https://github.com/deepakmadisetty/job-finder.git
+cd job-finder
+.\setup.cmd
+```
+
+For a ZIP, extract it to a permanent local folder first. Open that folder in File Explorer and double-click **setup.cmd**. Setup installs dependencies, starts Job Finder in the background and opens [the dashboard](http://127.0.0.1:8743/). Use one installation per Windows account.
+
+After a restart, sign in and open the dashboard. Windows may delay startup. Scans run at login and every six hours while awake. Closing the tab leaves searches running. From the project folder run `.\open.cmd` to open or re-enable startup and `.\stop.cmd` to stop searches and disable startup. You can also double-click these files. Stop before moving the app, then rerun setup in its new folder.
 
 ## Install on macOS
 
@@ -38,6 +70,10 @@ If you downloaded a ZIP instead, unzip it in a permanent folder. Type `cd ` with
 
 From the project folder, use `./open.command` to open or re-enable the app and `./stop.command` to stop it and disable automatic startup. You can also double-click the launchers in Finder. After restarting your Mac, sign in and open the dashboard. Scans run at login and every six hours while awake.
 
+## Change your base résumé
+
+In **Profile & search**, import the new résumé, check the extracted text and contact details, then click **Save and search**. The app uses the saved text in `local/profile.json` for future PDFs. It creates a new layout. Archived résumés and letters in `local/documents/` belong to past applications and stay unchanged.
+
 ## Create your profile
 
 Upload a text-based PDF, DOCX, TXT or Markdown file. Correct the extracted name and contact fields and remove duplicate contact lines from the résumé body. You can also paste text.
@@ -59,4 +95,4 @@ For Himalayas, click **Open Himalayas** in your regular browser. Click Apply now
 
 ## Troubleshooting
 
-If the dashboard does not load, run `./open.command` from the project folder. Check `local/errors.log` if startup fails. Stop before moving the folder and run setup again in its new location. Unfinished browser forms may disappear at shutdown. Keep the local folder private.
+If the dashboard does not load, run `.\open.cmd` on Windows or `./open.command` on macOS from the project folder. Check `local/errors.log` if startup fails. Stop before moving the folder and run setup again in its new location. Unfinished browser forms may disappear at shutdown. Keep the local folder private.

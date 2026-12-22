@@ -2,7 +2,7 @@ import base64,json,re,subprocess,sys,shutil
 from pathlib import Path
 from finder import DATA,ROOT,read,save
 runtime=Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies'
-python=next((str(x) for x in [ROOT/'.venv/bin/python',runtime/'python/bin/python3'] if x.exists()),sys.executable)
+python=next((str(x) for x in [ROOT/'.venv/Scripts/python.exe',ROOT/'.venv/bin/python',runtime/'python/bin/python3'] if x.exists()),sys.executable)
 def current():
     return read(DATA/'profile.json',{})
 

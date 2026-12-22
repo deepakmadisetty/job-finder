@@ -1,4 +1,5 @@
 """Check a curated list of public job feeds before adding to settings."""
+import sys
 import concurrent.futures, subprocess, json
 from pathlib import Path
 from urllib.parse import quote
@@ -21,7 +22,7 @@ def endpoint(s,o):
 def check(pair):
     s,o=pair
     try:
-        res=subprocess.run(['/usr/bin/curl','-q','-fs','--max-time','18','--compressed',endpoint(s,o)],capture_output=True,check=True)
+        res=subprocess.run(['curl.exe' if sys.platform == 'win32' else '/usr/bin/curl','-q','-fs','--max-time','18','--compressed',endpoint(s,o)],capture_output=True,check=True)
         d=json.loads(res.stdout)
         rows=d if s=='lever' else d['content' if s=='smart' else 'jobs']
         if rows:

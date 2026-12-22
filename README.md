@@ -1,6 +1,38 @@
-# Job Finder for macOS
+# Job Finder for macOS and Windows
 
 [Illustrated Quick Start](docs/Quick-Start.md) · [PDF guide](docs/Quick-Start.pdf)
+
+## Install on Windows 10 or 11
+
+Open PowerShell or Command Prompt. With WinGet installed, run these commands for any missing tools. Skip Git if using a ZIP.
+
+```powershell
+winget install -e --id Python.Python.3.12
+winget install -e --id OpenJS.NodeJS.LTS
+winget install -e --id Google.Chrome
+winget install -e --id Git.Git
+```
+
+Close and reopen the terminal. Check for Python 3.11+, Node.js 22+, npm and Windows curl.
+
+```powershell
+py -3 --version
+node --version
+npm.cmd --version
+curl.exe --version
+```
+
+For a new install with Git, run
+
+```powershell
+git clone https://github.com/deepakmadisetty/job-finder.git
+cd job-finder
+.\setup.cmd
+```
+
+For a ZIP, extract it to a permanent local folder first. Open that folder in File Explorer and double-click **setup.cmd**. Setup installs dependencies, starts Job Finder in the background and opens [the dashboard](http://127.0.0.1:8743/). Use one installation per Windows account.
+
+After a restart, sign in and open the dashboard. Windows may delay startup. Scans run at login and every six hours while awake. Closing the tab leaves searches running. From the project folder run `.\open.cmd` to open or re-enable startup and `.\stop.cmd` to stop searches and disable startup. You can also double-click these files. Stop before moving the app, then rerun setup in its new folder.
 
 ## Install on macOS
 
@@ -40,9 +72,13 @@ If you downloaded a ZIP instead, unzip it in a permanent folder. Type `cd ` with
 
 From the project folder, use `./open.command` to open or re-enable the app and `./stop.command` to stop it and disable automatic startup. You can also double-click the launchers in Finder. After restarting your Mac, sign in and open the dashboard. Scans run at login and every six hours while awake.
 
+## Change your base résumé
+
+In **Profile & search**, import the new résumé, check the extracted text and contact details, then click **Save and search**. The app uses the saved text in `local/profile.json` for future PDFs. It creates a new layout. Archived résumés and letters in `local/documents/` belong to past applications and stay unchanged.
+
 ## First search
 
-Use one installation per macOS account. Each folder has one local profile and tracker.
+Use one installation per user account. Each folder has one local profile and tracker.
 
 1. Open http://127.0.0.1:8743/ and choose **Profile & search** if the setup form is closed. Upload a text-based PDF, DOCX, Markdown or text file, or paste résumé text. Check the extracted contact fields. Remove duplicate name and contact lines from the résumé body.
 2. Add comma-separated job title phrases, locations and skills. For example, use **Marketing Manager, Content Strategist**, **Chicago, Evanston**, and **SEO, Analytics**. Use a blank location and US remote for remote-only results. Remote anywhere includes jobs with regional restrictions. Check each posting.
@@ -62,9 +98,9 @@ The app formats a fresh PDF from the reviewed text, with the target title and ov
 | scripts/ | Login service and data maintenance |
 | tests/ | Python and browser tests |
 | docs/ | Quick Start and screenshots |
-| local/ | Personal data generated on this Mac and excluded from Git |
+| local/ | Personal data generated on this computer and excluded from Git |
 
-Run Python tests from the project root with `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests`. Run the Chrome helper checks with `node tests/test_panel.cjs`, `node tests/test_review.cjs` and `node tests/test_monitor.cjs`.
+Run Python tests from the project root with `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests`. In Windows PowerShell, run `$env:PYTHONPATH="src"` then `.\.venv\Scripts\python.exe -m unittest discover -s tests`. Run the Chrome helper checks with `node tests/test_panel.cjs`, `node tests/test_review.cjs` and `node tests/test_monitor.cjs`.
 
 ## Local data and search coverage
 
@@ -102,4 +138,4 @@ Refresh Job Finder after an update. Use Prepare application to open a dedicated 
 
 The helper keeps copies of the résumé and cover letter it fills and samples recognized document fields while the form is open. Sites may clear inputs or replace a file after upload. Verify archived documents under Applied. Use Archive files used to add the actual files if missing or changed. For external applications choose your files before Mark applied. PDF, DOC, DOCX and TXT files up to 8 MB each are supported. Records are local in local/states.json and local/documents. Edits to the draft do not change archived files. Local users who can access the dashboard can also read archives.
 
-Daily history uses the Mac’s local date at detection or manual entry. Applied includes later stages. Update Interview, Offer and Rejected manually. In-app reminders appear seven calendar days after applying until you mark a follow-up or change the stage. No emails are sent. The tracker checks for changes every ten seconds while visible.
+Daily history uses your computer’s local date at detection or manual entry. Applied includes later stages. Update Interview, Offer and Rejected manually. In-app reminders appear seven calendar days after applying until you mark a follow-up or change the stage. No emails are sent. The tracker checks for changes every ten seconds while visible.
