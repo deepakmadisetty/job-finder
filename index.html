@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Finder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#192f34;font:15px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+header{background:#122f33;color:white}header>div,main{max-width:1390px;margin:auto;padding:22px 4%}
+.row,header>div,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}header strong{font-size:20px;letter-spacing:-.6px}
+small,.muted{color:#587071;font-size:13px}header small{color:#c5deda}
+button,a,input,select{border:1px solid #d3deda;background:white;color:#1d403f;font:inherit;font-weight:500;font-size:14px;cursor:pointer;padding:9px 14px;border-radius:8px;text-decoration:none}
+button:hover,a:hover{border-color:#168373;background:#edf9f5}button:disabled{opacity:.6}.active,.primary,.primary:hover{background:#006c60;color:white;border-color:#006c60}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:30px;letter-spacing:-1px}h2{font-size:23px;line-height:1.25;letter-spacing:-.5px}h3{font-size:15px;margin-top:18px}
+nav{margin:18px 0}nav button{border:0}input{cursor:text;width:210px}
+.grid{display:grid;grid-template-columns:38% 1fr;gap:20px;align-items:start}
+#list,article{max-height:calc(100vh - 236px);overflow:auto;min-height:400px}
+.job{display:block;text-align:left;width:100%;margin-bottom:8px;padding:16px;border-radius:12px}
+.job.selected{border-color:#007968;box-shadow:inset 4px 0 #007968;background:#ebf7f1}
+.job b{display:block;font-size:16px;margin:6px 0;line-height:1.3}
+.job small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+article{padding:25px;background:white;border:1px solid #dce4e0;border-radius:14px}
+.tag{display:inline-block;font-weight:600;font-size:12px;padding:4px 9px;background:#e1f3ec;color:#006456;border-radius:6px;margin:0 4px 4px 0}
+.warn{background:#fff5df;padding:10px;border-radius:8px;color:#794a10}
+textarea{width:100%;height:185px;font:inherit;line-height:1.5;border:1px solid #cedbd8;padding:12px;border-radius:8px;resize:vertical}
+summary{cursor:pointer;font-weight:600}details{margin:13px 0}#error{color:#913722}#health{font-size:13px}#health:empty{display:none}
+@media(max-width:860px){.grid{display:block}#list{min-height:0;max-height:300px}article{max-height:none}input{width:100%}}
+
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.filters select{max-width:100%}
+#summary{color:#496363;font-size:13px}
+#list,article{max-height:calc(100vh - 300px)}
+.badge{font-size:12px;font-weight:600;color:#00665a}
+.blocked{color:#a43228}.unknown,.conditional{color:#8a5a09}
+.proof{background:#f2f7f6;border-radius:9px;padding:12px;margin-top:14px;font-size:14px}
+.proof p{margin:5px 0}.proof a,details a.inline{padding:0;border:0;background:none;text-decoration:underline;font-size:inherit}
+@media(max-width:860px){#list{max-height:280px}article{max-height:none}}
+select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M2 2l5 5 5-5' stroke='%23295754' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding:0 42px 0 14px;height:42px;line-height:normal;max-width:100%;text-overflow:ellipsis}
+select:focus-visible{outline:2px solid #008570;outline-offset:2px}
+#activity{margin-top:12px;color:#005b50}#activity button{padding:6px 10px}
+details label{display:block;margin:8px 0}input[type=file]{max-width:100%;width:auto}
+#list,article{max-height:calc(100vh - 370px)}
+@media(max-width:860px){nav select,.filters select{flex:1 1 155px;min-width:0}article{max-height:none}#list{max-height:270px}}
+nav button.active:hover{background:#005b50;color:white}
+@media(max-width:550px){#visa,#source,#day,header strong,#time{flex:1 1 100%;width:100%}#activity button{font-size:13px}main{padding-top:12px}h1{margin:0}nav{margin:12px 0}}
+dialog{border:0;border-radius:16px;padding:26px;width:min(740px,95vw);color:#17343a}dialog::backdrop{background:#102e32aa}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}dialog label{display:block;font-weight:600;margin:6px 0}dialog input,dialog select,dialog input[type=file]{display:block;width:100%;margin:5px 0;cursor:auto}dialog textarea{height:135px}#issue{color:#90342d}dialog p{font-size:14px;color:#496363}
+</style></head><body>
+<header><div><strong class="grow">Job Finder <small id="identity"></small></strong><small>Local only · Review before sending</small><button id="editProfile">Profile &amp; search</button><a href="/resume.pdf" target="_blank">Résumé ↗</a><button id="scan">Refresh jobs</button></div></header>
+<main><div class="row"><h1 class="grow">Your shortlist</h1><small id="time"></small></div>
+<div class="muted" id="criteria"></div><div id="error"></div><div id="health"></div>
+<div id="activity"></div><nav><div id="tabs" class="row grow"></div><input type="search" id="query" placeholder="Search title, company, skill" aria-label="Search jobs"><select id="track" aria-label="Track"><option value="">All roles</option><option>Infrastructure</option><option>Software</option></select><select id="age" aria-label="Posting age"><option value="">Any date</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select><select id="sort" aria-label="Sort"><option>Best fit</option><option>Newest posted</option></select></nav>
+<div class="filters">
+<select aria-label="Sponsorship" id="visa">
+<option value="likely">Sponsorship signals</option>
+<option value="h1b">Explicit H-1B only</option>
+<option value="visa">General visa offers</option>
+<option value="conditional">Conditional / transfers</option>
+<option value="history">Employer history only</option>
+<option value="unknown">Unknown</option>
+<option value="blocked">Restrictions</option>
+<option value="all">All listings</option>
+</select>
+<select id="source" aria-label="Listing source"><option value="">All sources</option></select>
+<span id="summary" class="grow"></span></div>
+<div class="grid"><div id="list"></div><article id="detail"></article></div></main><script src="/tracking.js"></script><script src="/profile.js"></script><script src="/app.js"></script></body></html>

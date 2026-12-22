@@ -1,0 +1,27 @@
+const {chromium}=require('playwright')
+const {watch}=require('./monitor.cjs')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ const ctx=await b.newContext(),reports=[]
+ const m=await watch(ctx,{},files=>reports.push(files))
+ const p=await ctx.newPage()
+ m.select(p.mainFrame())
+ await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<input type=file name="resume"><textarea name="cover_letter"></textarea><button>Submit Application</button>'}))
+ await p.goto('https://example.invalid/application')
+ await p.fill('textarea','Edited version')
+ await p.locator('input').setInputFiles({name:'cv.pdf',mimeType:'application/pdf',buffer:Buffer.from('test pdf')})
+ await m.tick()
+ await p.click('button')
+ await m.tick()
+ assert.equal(reports.length,0)
+ await p.setContent('<h2>Thank you for applying!</h2>')
+ await m.tick()
+ await m.tick()
+ assert.equal(reports.length,1)
+ assert.equal(Buffer.from(reports[0].Letter.bytes,'base64').toString(),'Edited version')
+ assert.equal(Buffer.from(reports[0].Resume.bytes,'base64').toString(),'test pdf')
+ console.log('Confirmation and files passed')
+ }finally{await b.close()}
+})()
