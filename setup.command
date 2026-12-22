@@ -1,6 +1,6 @@
-#!/bin/zsh
+#!/bin/sh
 set -eu
-cd "${0:A:h}"
+CDPATH= cd -P "$(dirname "$0")" || exit 1
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3,11) else "Python 3.11+ required. See docs/Quick-Start.md")'
 node -e 'if(Number(process.versions.node.split(".")[0])<22)throw Error("Node.js 22+ required")'
 npm --version

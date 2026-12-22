@@ -31,12 +31,12 @@ New install with Git
 ```sh
 git clone https://github.com/deepakmadisetty/job-finder.git
 cd job-finder
-zsh setup.command
+./setup.command
 ```
 
-If you downloaded a ZIP instead, unzip it in a permanent folder. Type `cd ` with a trailing space, drag the folder into Terminal and press Return. Run `zsh setup.command` there. Setup installs the Python and JavaScript packages and opens [Job Finder](http://127.0.0.1:8743/).
+If you downloaded a ZIP instead, unzip it in a permanent folder. Type `cd ` with a trailing space, drag the folder into Terminal and press Return. Run `./setup.command` there. If the ZIP lost its executable permissions, run `chmod +x setup.command open.command stop.command` first. Setup installs the Python and JavaScript packages and opens [Job Finder](http://127.0.0.1:8743/).
 
-From the project folder, use `zsh open.command` to open or re-enable the app and `zsh stop.command` to stop it and disable automatic startup. You can also double-click the launchers in Finder. After restarting your Mac, sign in and open the dashboard. Scans run at login and every six hours while awake.
+From the project folder, use `./open.command` to open or re-enable the app and `./stop.command` to stop it and disable automatic startup. You can also double-click the launchers in Finder. After restarting your Mac, sign in and open the dashboard. Scans run at login and every six hours while awake.
 
 ## Create your profile
 
@@ -59,4 +59,4 @@ For Himalayas, click **Open Himalayas** in your regular browser. Click Apply now
 
 ## Troubleshooting
 
-If the dashboard does not load, run `zsh open.command` from the project folder. Check `local/errors.log` if startup fails. Stop before moving the folder and run setup again in its new location. Unfinished browser forms may disappear at shutdown. Keep the local folder private.
+If the dashboard does not load, run `./open.command` from the project folder. Check `local/errors.log` if startup fails. Stop before moving the folder and run setup again in its new location. Unfinished browser forms may disappear at shutdown. Keep the local folder private.
