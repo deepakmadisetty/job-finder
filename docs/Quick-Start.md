@@ -95,11 +95,15 @@ Job Finder keeps its Chrome data outside the repository in `~/Library/Applicatio
 
 For Himalayas, click **Open Himalayas** in your regular browser. Click Apply now, copy the employer URL, and enter it through **Track employer form**.
 
-## Greenhouse autofill
+## Application autofill
 
-Open **Profile & search → Greenhouse autofill answers**. Enter the exact option text and leave unwanted fields blank. Answers are stored in the local profile and are visible to anyone with access to your dashboard.
+Open **Profile & search → Application autofill answers**. Enter the exact option text and leave unwanted fields blank. Answers are stored in the local profile and are visible to anyone with access to your dashboard.
 
-In **Review application**, choose the Greenhouse form. Select **Include my saved voluntary self-identification answers** only if you want them entered. For Twilio, read the policies on the employer page and select each acknowledgment you can confirm. Click **Fill empty fields**, then verify the selections, location and validation messages. Unrecognized questions and existing selections stay manual. These choices do not submit the application.
+The helper recognizes matching questions on Greenhouse, Ashby and Lever. It also tries standard form controls on supported SmartRecruiters, Workday and Amazon recruiting pages. For job aggregators, select the employer form after following the listing. Login, verification and custom controls can require manual input.
+
+Set current and future sponsorship separately for employers that ask two questions. A combined answer does not populate those fields. Similarly, general veteran status and protected veteran status have separate answers. Questions about authorization without sponsorship are left blank.
+
+In **Review application**, choose the employer form. Select **Include my saved voluntary self-identification answers** only if you want them entered. For Twilio, read the policies on the employer page and select each acknowledgment you can confirm. Click **Fill empty fields**, then verify the selections, location and validation messages. Unrecognized questions and existing selections stay manual. These choices do not submit the application.
 
 ## Troubleshooting
 

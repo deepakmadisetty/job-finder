@@ -1,5 +1,5 @@
 const {openProfile}=require('./profile.cjs')
-const gh=require('./greenhouse.cjs')
+const answers=require('./answers.cjs')
 function fieldsFor(p){
  const fields={}
  function add(names,value){for(const n of names.split('|'))fields[n]=value}
@@ -18,19 +18,19 @@ function fieldsFor(p){
 }
 async function fill(frame,packet,attach,includeLetter,flags={}){
  const profile=fieldsFor(packet.profile)
- if(gh.supported(frame.url()))profile['preferred first name']=packet.profile.ghPreferred
+ if(answers.supported(frame.url()))profile['preferred first name']=packet.profile.ghPreferred
  const done=[]
  const inputs=frame.locator('input,textarea')
  const fields=[]
  for(const el of (await inputs.all()).slice(0,150)){
   const info=await el.evaluate(e=>({
    type:e.type,skip:e.getAttribute('role')==='combobox'||e.disabled||e.readOnly||!!e.value||!!e.closest('[inert],[aria-hidden=true]'),
-   label:e.labels?.[0]?.innerText||e.getAttribute('aria-label')||e.placeholder||e.name||e.id||'',
+   label:e.closest('.application-question')?.querySelector('.application-label')?.innerText||e.labels?.[0]?.innerText||e.getAttribute('aria-label')||e.placeholder||e.name||e.id||'',
    name:e.name+' '+e.id,auto:e.autocomplete
   })).catch(()=>null)
   if(!info||info.skip||!['text','textarea','tel','email','url','file'].includes(info.type))continue
   if(/password|username|otp|captcha|honeypot/i.test(info.name+info.auto))continue
-  const normalize=x=>x.toLowerCase().replace(/^applicant[_-]/,'').replace(/[_*:–-]/g,' ').replace(/\s+/g,' ').trim().replace(/ ?\(optional\)$/,'').replace(/ url$/,'')
+  const normalize=x=>x.toLowerCase().replace(/^applicant[_-]/,'').replace(/[_*✱?:–-]/g,' ').replace(/\s+/g,' ').trim().replace(/ ?\(optional\)$/,'').replace(/ url$/,'')
   const label=normalize(info.label)
   if(info.type==='file'){
    if(attach&&(/^(upload |attach |your )?(resume|résumé|cv|resume \/ cv|resume\/cv)$/.test(label)||/^(resume|cv)( (resume|cv))?$/i.test(info.name.trim())))fields.push({el,file:true,label:'Résumé'})
@@ -40,7 +40,7 @@ async function fill(frame,packet,attach,includeLetter,flags={}){
   const value=Object.hasOwn(profile,label)?profile[label]:includeLetter&&label==='cover letter'?packet.letter:null
   if(value)fields.push({el,value,label})
  }
- if(!gh.supported(frame.url())&&!fields.some(x=>x.file)&&!fields.some(x=>/name|first|last/.test(x.label))&&fields.length<2)return []
+ if(!fields.some(x=>x.file||/name|first|last/.test(x.label))&&fields.length<2&&!frame.url().startsWith('https://job-boards.greenhouse.io/'))fields.length=0
  for(const f of fields){
   try{
    if(await f.el.inputValue({timeout:800}))continue
@@ -52,7 +52,7 @@ async function fill(frame,packet,attach,includeLetter,flags={}){
    done.push(f.label)
   }catch{}
  }
- return done.concat(await gh.greenhouse(frame,packet.profile,flags))
+ return done.concat(await answers.fillAnswers(frame,packet.profile,flags))
 }
 async function run(packet,context){
  context=context||await openProfile()
@@ -91,10 +91,10 @@ async function run(packet,context){
   for(const p of context.pages())for(const f of p.frames()){
    const u=new URL(f.url()||'about:blank')
    if(u.protocol!=='https:')continue
-   if(f!==p.mainFrame()&&!/(^|\.)(greenhouse\.io|lever\.co|ashbyhq\.com|smartrecruiters\.com)$/.test(u.hostname))continue
+   if(f!==p.mainFrame()&&!/(^|\.)(myworkdayjobs\.com|greenhouse\.io|lever\.co|ashbyhq\.com|smartrecruiters\.com)$/.test(u.hostname))continue
    targets.set(String(targets.size),{f,url:f.url()})
   }
-  return Array.from(targets,([id,t])=>[id,t.url])
+  return Array.from(targets,([id,t])=>[id,t.url,answers.supported(t.url)])
  })
  await panel.exposeFunction('prepare',async(id,expected,attach,letter,flags)=>{
   approval.clear()
@@ -126,7 +126,7 @@ async function run(packet,context){
  <label><input type="checkbox" id="pdf"> Attach tailored résumé PDF</label>
  <label><input type="checkbox" id="letter"> Include cover letter text</label>
  <section id="greenhouse" hidden>
- <small>Greenhouse uses your saved answers under Profile &amp; search. Check all selections before submitting.</small>
+ <small>This form uses your saved answers under Profile &amp; search. Check all selections before submitting.</small>
  <label><input type="checkbox" id="voluntary"> Include my saved voluntary self-identification answers</label>
  <div id="twilio" hidden>
  <label><input type="checkbox" id="privacy"> Acknowledge Twilio’s Applicant Privacy Policy</label>
@@ -148,13 +148,13 @@ async function run(packet,context){
  }
  select.onchange=()=>{
  const address=select.selectedOptions[0].text
- document.querySelector('#greenhouse').hidden=!address.startsWith('https://job-boards.greenhouse.io/')
+ document.querySelector('#greenhouse').hidden=select.selectedOptions[0].dataset.saved!=='true'
  document.querySelector('#twilio').hidden=!address.startsWith('https://job-boards.greenhouse.io/twilio/')
  for(const input of document.querySelectorAll('#greenhouse input'))input.checked=false
  resetApproval();go.disabled=!select.value;document.querySelector('#address').textContent=select.selectedOptions[0].text}
  document.querySelector('#refresh').onclick=async()=>{
  const rows=await forms()
- select.replaceChildren(new Option('Choose application page',''),...rows.map(([id,url])=>new Option(url,id)))
+ select.replaceChildren(new Option('Choose application page',''),...rows.map(([id,url,saved])=>{const option=new Option(url,id);option.dataset.saved=saved;return option}))
  select.onchange()
  }
  const openButton=document.querySelector('#openEmployerButton')

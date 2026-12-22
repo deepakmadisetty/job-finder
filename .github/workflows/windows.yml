@@ -30,6 +30,8 @@ jobs:
         run: node tests/test_persistent.cjs
       - name: Test Greenhouse form controls
         run: node tests/test_greenhouse.cjs
+      - name: Test cross-board application answers
+        run: node tests/test_answers.cjs
       - name: Disable startup
         if: always()
         run: .\stop.cmd

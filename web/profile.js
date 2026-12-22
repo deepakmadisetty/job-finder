@@ -10,15 +10,18 @@ setup.innerHTML=`<form id="preferences"><h2>Your local profile</h2>
 <p>Separate roles, locations, exclusions and skills with commas. Each role matches a phrase in the job title. Leave locations empty for remote only.</p>
 <label>Also include remote listings<select name="remote"><option value="">No additional listings</option><option value="us">US remote</option><option value="any">Remote anywhere · check eligibility</option></select></label>
 <label>Default sponsorship filter<select name="visa"><option value="all">All listings</option><option value="likely">Sponsorship signals</option><option value="conditional">Conditional / transfers</option><option value="h1b">Explicit H-1B only</option></select></label>
-<details><summary>Greenhouse autofill answers</summary><p>Saved locally. Leave blank to skip. Use the exact option text. Voluntary answers require a separate choice in Review application.</p><div class="pair"><label>Preferred first name<input name="ghPreferred"></label>
+<details><summary>Application autofill answers</summary><p>Saved locally. Leave blank to skip. Use the exact option text. Voluntary answers require a separate choice in Review application.</p><div class="pair"><label>Preferred first name<input name="ghPreferred"></label>
 <label>Phone country (full name)<input name="ghCountry"></label>
 <label>Location (city, state, country)<input name="ghLocation"></label>
 <label>Legally authorized to work in the US?<select name="ghAuthorized"><option value="">Skip</option><option>Yes</option><option>No</option></select></label>
 <label>Require visa sponsorship now or later?<select name="ghSponsor"><option value="">Skip</option><option>Yes</option><option>No</option></select></label>
+<label>Current visa sponsorship (separate question)<select name="sponsorNow"><option value="">Skip</option><option>Yes</option><option>No</option></select></label>
+<label>Future visa sponsorship (separate question)<select name="sponsorFuture"><option value="">Skip</option><option>Yes</option><option>No</option></select></label>
 <label>Citizen or resident of Cuba, Iran, North Korea, Syria or Crimea Region of Ukraine?<select name="ghRegions"><option value="">Skip</option><option>Yes</option><option>No</option></select></label>
 <label>Twilio · How did you hear about us?<input name="ghSource"></label>
 <label>Gender<input name="ghGender"></label>
 <label>Race / ethnicity<input name="ghRace"></label>
+<label>Veteran status (general)<input name="veteranStatus"></label>
 <label>Protected veteran status<input name="ghVeteran"></label>
 <label>Sexual orientation<input name="ghOrientation"></label>
 </div></details>

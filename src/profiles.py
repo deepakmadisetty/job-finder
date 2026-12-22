@@ -22,7 +22,7 @@ def parse(item):
 def store(item):
     p={k:item.get(k,'').strip() for k in ('name','city','email','phone','title','company','linkedin','github','roles','locations','exclude','skills','text','highlight','remote','visa')}
     if not all(p[k] for k in ('name','email','roles','text')) or not (p['locations'] or p['remote']):raise ValueError()
-    for key in ('ghPreferred', 'ghCountry', 'ghLocation', 'ghAuthorized', 'ghSponsor', 'ghRegions', 'ghSource', 'ghGender', 'ghRace', 'ghVeteran', 'ghOrientation'):
+    for key in ('ghPreferred', 'ghCountry', 'ghLocation', 'ghAuthorized', 'ghSponsor', 'ghRegions', 'ghSource', 'ghGender', 'ghRace', 'ghVeteran', 'ghOrientation', 'sponsorNow', 'sponsorFuture', 'veteranStatus'):
         if item.get(key):
             p[key]=item[key].strip()[:180]
     old=current()
